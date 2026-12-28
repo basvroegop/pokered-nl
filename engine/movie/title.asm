@@ -44,8 +44,13 @@ DisplayTitleScreen:
 	ld bc, 5 tiles
 	ld a, BANK(NintendoCopyrightLogoGraphics)
 	call FarCopyData2
-	ld hl, GameFreakLogoGraphics
+	ld hl, NintendoCopyrightLogoGraphics2
 	ld de, vTitleLogo2 tile (16 + 5)
+	ld bc, 2 tiles
+	ld a, BANK(NintendoCopyrightLogoGraphics2)
+	call FarCopyData2
+	ld hl, GameFreakLogoGraphics
+	ld de, vTitleLogo2 tile (16 + 5 + 2)
 	ld bc, 9 tiles
 	ld a, BANK(GameFreakLogoGraphics)
 	call FarCopyData2
@@ -115,7 +120,7 @@ DisplayTitleScreen:
 	jr .next
 
 .tileScreenCopyrightTiles
-	db $41,$42,$43,$42,$44,$42,$45,$46,$47,$48,$49,$4A,$4B,$4C,$4D,$4E ; ©'95.'96.'98 GAME FREAK inc.
+	db $41,$42,$43,$44,$46,$47,$45,$40,$48,$49,$4A,$4B,$4C,$4D,$4E,$4F,$50 ; ©1995-2027  GAME FREAK inc.
 .tileScreenCopyrightTilesEnd
 
 .next
@@ -381,16 +386,16 @@ LoadCopyrightAndTextBoxTiles:
 LoadCopyrightTiles:
 	ld de, NintendoCopyrightLogoGraphics
 	ld hl, vChars2 tile $60
-	lb bc, BANK(NintendoCopyrightLogoGraphics), (GameFreakLogoGraphicsEnd - NintendoCopyrightLogoGraphics) / TILE_SIZE
+	lb bc, BANK(NintendoCopyrightLogoGraphics), ((TextBoxGraphics + $10 - NintendoCopyrightLogoGraphics) / TILE_SIZE) - $1 ; bug: overflows into text box graphics and copies the "A" tile
 	call CopyVideoData
 	hlcoord 2, 7
 	ld de, CopyrightTextString
 	jp PlaceString
 
 CopyrightTextString:
-	db   $60,$61,$62,$61,$63,$61,$64,$7F,$65,$66,$67,$68,$69,$6A             ; ©'95.'96.'98 Nintendo
-	next $60,$61,$62,$61,$63,$61,$64,$7F,$6B,$6C,$6D,$6E,$6F,$70,$71,$72     ; ©'95.'96.'98 Creatures inc.
-	next $60,$61,$62,$61,$63,$61,$64,$7F,$73,$74,$75,$76,$77,$78,$79,$7A,$7B ; ©'95.'96.'98 GAME FREAK inc.
+	db   $60,$61,$62,$63,$7c,$7d,$64,$7f,$65,$66,$67,$68,$69,$6a             ; ©1995-2027  Nintendo
+	next $60,$61,$62,$63,$7c,$7d,$64,$7f,$6b,$6c,$6d,$6e,$6f,$70,$71,$72     ; ©1995-2027  Creatures inc.
+	next $60,$61,$62,$63,$7c,$7d,$64,$7f,$73,$74,$75,$76,$77,$78,$79,$7a,$7b ; ©1995-2027  GAME FREAK inc.
 	db   "@"
 
 INCLUDE "data/pokemon/title_mons.asm"
@@ -403,12 +408,7 @@ PrintGameVersionOnTitleScreen:
 
 ; these point to special tiles specifically loaded for that purpose and are not usual text
 VersionOnTitleScreenText:
-IF DEF(_RED)
-	db $60,$61,$7F,$65,$66,$67,$68,$69,"@" ; "Red Version"
-ENDC
-IF DEF(_BLUE)
-	db $61,$62,$63,$64,$65,$66,$67,$68,"@" ; "Blue Version"
-ENDC
+	db $61,$62,$63,$64,$65,$66,$67,$68,"@"
 
 DebugNewGamePlayerName:
 	db "NINTEN@" ; "NINTEN@"
